@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Matala - Login</title>
+  <style>
+    body { font-family: sans-serif; max-width: 360px; margin: 60px auto; }
+    input { display: block; width: 100%; padding: 8px; margin: 8px 0; box-sizing: border-box; }
+    button { padding: 8px 16px; cursor: pointer; }
+    .error { color: red; }
+    .success { color: green; }
+  </style>
+</head>
+<body>
+  <h2>Login</h2>
+
+  <!-- Fields required by the assignment: username/email + password -->
+  <input id="username" type="text" placeholder="Username or email" />
+  <input id="password" type="password" placeholder="Password" />
+  <button onclick="login()">Log in</button>
+
+  <p id="message"></p>
+
+  <!-- Section shown after login: displays the authenticated request result -->
+  <div id="profile" style="display:none;">
+    <h3>Authenticated request result (/api/me):</h3>
+    <pre id="profileData"></pre>
+  </div>
+
+  <script>
+    // API base URL. In Docker, the backend is exposed on port 3000.
+    const API = "http://localhost:3000/api";
+
+    async function login() {
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const message = document.getElementById("message");
+
+      // Client-side validation (assignment requires "form validation")
+      if (!username || !password) {
+        message.className = "error";
+        message.textContent = "Please fill in both fields.";
+        return;
+      }
+
+      try {
+        // 1) Call the login endpoint
+        const res = await fetch(API + "/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          message.className = "error";
+          message.textContent = data.error || "Login failed";
+          return;
+        }
+
+        // 2) Store the token and show a success message
+        const token = data.token;
+        message.className = "success";
+        message.textContent = "Logged in as " + data.username;
+
+        // 3) Authenticated request: send the token in the header
+        const meRes = await fetch(API + "/me", {
+          headers: { "Authorization": token },
+        });
+        const meData = await meRes.json();
+
+        document.getElementById("profile").style.display = "block";
+        document.getElementById("profileData").textContent =
+          JSON.stringify(meData, null, 2);
+      } catch (err) {
+        message.className = "error";
+        message.textContent = "Network error: " + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
