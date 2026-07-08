@@ -1,0 +1,9 @@
+# Node dependencies 
+node_modules/
+
+# Application logs generated 
+logs/
+*.log
+
+# Environment variables 
+.env
