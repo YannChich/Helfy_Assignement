@@ -1,0 +1,16 @@
+{
+  "name": "matala-backend",
+  "version": "1.0.0",
+  "description": "Matala Part 1 - Auth backend with MySQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.11.0",
+    "bcryptjs": "^2.4.3",
+    "log4js": "^6.9.1",
+    "cors": "^2.8.5"
+  }
+}
